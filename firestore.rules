@@ -1,0 +1,222 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidChannelCode(code) {
+      return code in ['GRAB', 'TRUEMONEY', 'TNG', 'SHOPEEPAY', 'BOOST', 'LINEPAY', 'ALIPAY'];
+    }
+
+    function isValidCurrency(code) {
+      return code in ['SGD', 'THB', 'MYR', 'USD', 'IDR', 'PHP'];
+    }
+
+    function isValidWalletStatus(status) {
+      return status in ['PENDING_BINDING', 'ACTIVE', 'REVOKED', 'FAILED'];
+    }
+
+    function isValidTransactionType(txType) {
+      return txType in ['TOKENIZATION_ONLY', 'TOKENIZED_PAYMENT'];
+    }
+
+    function isValidTransactionStatus(status) {
+      return status in ['INITIATED', 'PENDING', 'AUTHORIZED', 'SETTLED', 'FAILED', 'CANCELLED'];
+    }
+
+    function isTerminalTransactionStatus(status) {
+      return status in ['SETTLED', 'FAILED', 'CANCELLED'];
+    }
+
+    function isValidNotificationStatus(status) {
+      return status in ['INITIATED', 'PENDING', 'AUTHORIZED', 'SETTLED', 'FAILED', 'CANCELLED', 'TOKENIZED'];
+    }
+
+    // Entity validation helpers (called on both create and update)
+    function isValidTokenizedWallet(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.channelCode is string && isValidChannelCode(data.channelCode) &&
+        data.providerName is string && data.providerName.size() >= 1 && data.providerName.size() <= 60 &&
+        data.aliasLabel is string && data.aliasLabel.size() >= 1 && data.aliasLabel.size() <= 60 &&
+        data.maskedAccount is string && data.maskedAccount.size() >= 1 && data.maskedAccount.size() <= 60 &&
+        data.customerToken is string && data.customerToken.size() <= 256 &&
+        data.paymentTokenRef is string && data.paymentTokenRef.size() <= 256 &&
+        data.invoiceNo is string && data.invoiceNo.size() >= 1 && data.invoiceNo.size() <= 64 &&
+        data.currencyCode is string && isValidCurrency(data.currencyCode) &&
+        data.status is string && isValidWalletStatus(data.status) &&
+        data.defaultWallet is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPaymentTransaction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.invoiceNo is string && data.invoiceNo.size() >= 1 && data.invoiceNo.size() <= 64 &&
+        data.transactionType is string && isValidTransactionType(data.transactionType) &&
+        data.channelCode is string && isValidChannelCode(data.channelCode) &&
+        data.providerName is string && data.providerName.size() >= 1 && data.providerName.size() <= 60 &&
+        (!('walletId' in data) || (data.walletId is string && data.walletId.size() <= 128)) &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 140 &&
+        data.amountCents is int && data.amountCents >= 0 && data.amountCents <= 1000000000 &&
+        (data.transactionType != 'TOKENIZATION_ONLY' || data.amountCents == 0) &&
+        data.currencyCode is string && isValidCurrency(data.currencyCode) &&
+        data.status is string && isValidTransactionStatus(data.status) &&
+        data.respCode is string && data.respCode.size() >= 1 && data.respCode.size() <= 16 &&
+        data.respDesc is string && data.respDesc.size() >= 1 && data.respDesc.size() <= 200 &&
+        data.paymentTokenRef is string && data.paymentTokenRef.size() <= 256 &&
+        data.tranRef is string && data.tranRef.size() <= 128 &&
+        (!('webPaymentUrl' in data) || (data.webPaymentUrl is string && data.webPaymentUrl.size() <= 512 && data.webPaymentUrl.matches('^https://.*'))) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStatusNotification(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.transactionId is string && data.transactionId.size() >= 1 && data.transactionId.size() <= 128 &&
+        data.invoiceNo is string && data.invoiceNo.size() >= 1 && data.invoiceNo.size() <= 64 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 240 &&
+        data.status is string && isValidNotificationStatus(data.status) &&
+        data.readFlag is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 1. Tokenized E-Wallets
+    match /users/{userId}/wallets/{walletId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(walletId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(walletId) &&
+        incoming().keys().hasAll([
+          'userId', 'channelCode', 'providerName', 'aliasLabel', 'maskedAccount',
+          'customerToken', 'paymentTokenRef', 'invoiceNo', 'currencyCode',
+          'status', 'defaultWallet', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'channelCode', 'providerName', 'aliasLabel', 'maskedAccount',
+          'customerToken', 'paymentTokenRef', 'invoiceNo', 'currencyCode',
+          'status', 'defaultWallet', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTokenizedWallet(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(walletId) &&
+        isValidTokenizedWallet(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().channelCode == existing().channelCode &&
+        incoming().invoiceNo == existing().invoiceNo &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Action 1: Complete tokenization binding from 2C2P inquiry
+          (existing().status == 'PENDING_BINDING' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'customerToken', 'maskedAccount', 'defaultWallet', 'updatedAt'])) ||
+          // Action 2: Rename alias or toggle default wallet
+          (incoming().diff(existing()).affectedKeys().hasOnly(['aliasLabel', 'defaultWallet', 'updatedAt'])) ||
+          // Action 3: Revoke active wallet token
+          (existing().status != 'REVOKED' &&
+            incoming().status == 'REVOKED' &&
+            incoming().defaultWallet == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'defaultWallet', 'updatedAt']))
+        );
+
+      allow delete: if isOwner(userId) && isValidId(walletId);
+    }
+
+    // 2. Payment & Tokenization Transactions
+    match /users/{userId}/transactions/{transactionId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(transactionId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(transactionId) &&
+        incoming().keys().hasAll([
+          'userId', 'invoiceNo', 'transactionType', 'channelCode', 'providerName',
+          'description', 'amountCents', 'currencyCode', 'status', 'respCode',
+          'respDesc', 'paymentTokenRef', 'tranRef', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'invoiceNo', 'transactionType', 'channelCode', 'providerName',
+          'walletId', 'description', 'amountCents', 'currencyCode', 'status',
+          'respCode', 'respDesc', 'paymentTokenRef', 'tranRef', 'webPaymentUrl',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidPaymentTransaction(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(transactionId) &&
+        isValidPaymentTransaction(incoming(), userId) &&
+        !isTerminalTransactionStatus(existing().status) &&
+        incoming().userId == existing().userId &&
+        incoming().invoiceNo == existing().invoiceNo &&
+        incoming().transactionType == existing().transactionType &&
+        incoming().amountCents == existing().amountCents &&
+        incoming().currencyCode == existing().currencyCode &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Action: Real-time 2C2P status inquiry progression
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'respCode', 'respDesc', 'tranRef', 'webPaymentUrl', 'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+    }
+
+    // 3. Real-Time Status Notifications
+    match /users/{userId}/notifications/{notificationId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(notificationId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(notificationId) &&
+        incoming().keys().hasAll([
+          'userId', 'transactionId', 'invoiceNo', 'title', 'body',
+          'status', 'readFlag', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'transactionId', 'invoiceNo', 'title', 'body',
+          'status', 'readFlag', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidStatusNotification(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(notificationId) &&
+        isValidStatusNotification(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().transactionId == existing().transactionId &&
+        incoming().invoiceNo == existing().invoiceNo &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Action: Mark notification read/unread
+          incoming().diff(existing()).affectedKeys().hasOnly(['readFlag', 'updatedAt'])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(notificationId);
+    }
+  }
+}

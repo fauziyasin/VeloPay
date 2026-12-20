@@ -1,0 +1,100 @@
+<resources>
+    <string name="app_name">VeloPay</string>
+
+    <!-- Navigation -->
+    <string name="nav_wallets">Vault</string>
+    <string name="nav_checkout">Checkout</string>
+    <string name="nav_history">Activity</string>
+    <string name="nav_alerts">Alerts</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_badge">2C2P PGW SDK v4.7.1</string>
+    <string name="auth_title">Tokenize once.\nPay in an instant.</string>
+    <string name="auth_subtitle">Link regional e-wallets without an authorization charge, process encrypted checkouts, and track live settlement alerts.</string>
+    <string name="auth_cta_google">Sign in with Google</string>
+    <string name="auth_signing_in">Signing in securely…</string>
+    <string name="auth_trust_twa">Zero-Charge Tokenization (TWA)</string>
+    <string name="auth_trust_jwt">HS256 Signed Gateway Transport</string>
+    <string name="auth_trust_sync">Live Cloud Sync &amp; Status Alerts</string>
+
+    <!-- Gateway Status & Config -->
+    <string name="gateway_live_ready">2C2P PGW SDK Sandbox Ready</string>
+    <string name="gateway_secrets_needed">Configure 2C2P Secrets</string>
+    <string name="gateway_secrets_banner_body">Set PGW_MERCHANT_ID and PGW_SECRET_KEY in the AI Studio Secrets panel to send live signed requests to sandbox-pgw.2c2p.com.</string>
+    <string name="gateway_init_title">2C2P Gateway Locale</string>
+    <string name="gateway_init_subtitle">Loaded live via PGWSDK.systemInitialization()</string>
+    <string name="gateway_init_refresh">Sync Locales</string>
+    <string name="gateway_jwt_title">2C2P HS256 JWT Transport</string>
+    <string name="gateway_jwt_subtitle">RFC 7519 • {\"alg\":\"HS256\",\"typ\":\"JWT\"} • {\"payload\":\"&lt;jwt&gt;\"}</string>
+    <string name="gateway_jwt_verify_cta">Verify HS256 Signer</string>
+    <string name="cd_locale_flag">Locale flag icon</string>
+
+    <!-- Wallets / Vault Screen -->
+    <string name="wallets_header">E-Wallet Vault</string>
+    <string name="wallets_subhead">2C2P v4.3.1 Tokenization Without Authorization</string>
+    <string name="wallets_link_cta">Link E-Wallet</string>
+    <string name="wallets_empty_title">No tokenized e-wallets yet</string>
+    <string name="wallets_empty_body">Bind GrabPay, TrueMoney, Touch \'n Go, or ShopeePay using 2C2P Tokenization Without Authorization — zero charge on binding.</string>
+    <string name="wallets_badge_default">Default</string>
+    <string name="wallets_action_pay">Pay</string>
+    <string name="wallets_action_verify">Check Status</string>
+    <string name="wallets_action_set_default">Set Default</string>
+    <string name="wallets_action_revoke">Unlink</string>
+    <string name="wallets_action_copy_token">Copy token reference</string>
+
+    <!-- Tokenize Sheet -->
+    <string name="twa_sheet_title">Tokenize E-Wallet (TWA)</string>
+    <string name="twa_sheet_subtitle">Zero-authorization binding via 2C2P v4.3.1 (tokenizeOnly: true, amount: 0.00)</string>
+    <string name="twa_channel_label">Select E-Wallet Provider</string>
+    <string name="twa_currency_label">Currency</string>
+    <string name="twa_alias_label">Wallet Nickname</string>
+    <string name="twa_name_label">Account Holder Name</string>
+    <string name="twa_email_label">Wallet Email</string>
+    <string name="twa_mobile_label">Registered Mobile Number</string>
+    <string name="twa_submit_cta">Start Zero-Charge Tokenization</string>
+    <string name="twa_submitting">Calling 2C2P v4.3.1…</string>
+
+    <!-- Checkout Screen -->
+    <string name="checkout_header">Secure Checkout</string>
+    <string name="checkout_subhead">Pay with stored 2C2P customerToken</string>
+    <string name="checkout_amount_label">Payment Amount</string>
+    <string name="checkout_desc_label">Order Description</string>
+    <string name="checkout_wallet_label">Select Tokenized E-Wallet</string>
+    <string name="checkout_no_active_wallets">Link and activate an e-wallet in the Vault tab first to pay with a stored customer token.</string>
+    <string name="checkout_review_title">Gateway Transport Security</string>
+    <string name="checkout_review_body">Signed HS256 JWT paymentToken with stored customerToken. No raw credentials are transmitted.</string>
+    <string name="checkout_pay_cta">Authorize &amp; Pay Now</string>
+    <string name="checkout_processing">Processing via 2C2P…</string>
+
+    <!-- History Screen -->
+    <string name="history_header">Transaction Activity</string>
+    <string name="history_subhead">Real-time 2C2P gateway ledger</string>
+    <string name="history_empty_title">No transactions recorded</string>
+    <string name="history_empty_body">Your e-wallet tokenizations and tokenized payments will appear here with live status updates.</string>
+    <string name="history_poll_cta">Poll 2C2P Status</string>
+    <string name="history_open_consent_cta">Open 2C2P Consent Page</string>
+    <string name="history_receipt_title">Gateway Receipt &amp; Audit</string>
+
+    <!-- Alerts Screen -->
+    <string name="alerts_header">Status &amp; Alerts</string>
+    <string name="alerts_subhead">Real-time notifications &amp; account</string>
+    <string name="alerts_perm_title">Push Status Notifications</string>
+    <string name="alerts_perm_enabled">Notifications active — real-time alerts enabled for status transitions.</string>
+    <string name="alerts_perm_disabled">Enable Android notifications to receive instant alerts when tokenization or payment statuses change.</string>
+    <string name="alerts_perm_enable_cta">Enable Alerts</string>
+    <string name="alerts_mark_all_read">Mark all read</string>
+    <string name="alerts_empty_title">All caught up</string>
+    <string name="alerts_empty_body">Status transitions from 2C2P tokenization and checkout flows will stream here in real time.</string>
+    <string name="alerts_sign_out">Sign out</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Payment &amp; Tokenization Status</string>
+    <string name="notification_channel_desc">Real-time updates when 2C2P e-wallet tokenizations or payments change status.</string>
+
+    <!-- Accessibility -->
+    <string name="cd_vault_hero">VeloPay encrypted e-wallet vault artwork</string>
+    <string name="cd_empty_wallets">Empty digital wallet illustration</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_refresh_status">Refresh live 2C2P transaction status</string>
+    <string name="cd_copy_token">Copy token</string>
+</resources>

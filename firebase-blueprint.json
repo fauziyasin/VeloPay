@@ -1,0 +1,252 @@
+{
+  "entities": {
+    "TokenizedWallet": {
+      "title": "TokenizedWallet",
+      "description": "A user's e-wallet tokenized via 2C2P v4.3.1 Tokenization Without Authorization (TWA) for frictionless future payments.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID."
+        },
+        "channelCode": {
+          "type": "string",
+          "enum": ["GRAB", "TRUEMONEY", "TNG", "SHOPEEPAY", "BOOST", "LINEPAY", "ALIPAY"],
+          "description": "2C2P v4.3.1 e-wallet channel code."
+        },
+        "providerName": {
+          "type": "string",
+          "description": "Display name of the e-wallet provider."
+        },
+        "aliasLabel": {
+          "type": "string",
+          "description": "User-defined wallet nickname."
+        },
+        "maskedAccount": {
+          "type": "string",
+          "description": "Masked phone number or account identifier returned or entered during binding."
+        },
+        "customerToken": {
+          "type": "string",
+          "description": "2C2P stored customerToken used for subsequent tokenized payments."
+        },
+        "paymentTokenRef": {
+          "type": "string",
+          "description": "Originating 2C2P paymentToken reference."
+        },
+        "invoiceNo": {
+          "type": "string",
+          "description": "Originating tokenization invoice number."
+        },
+        "currencyCode": {
+          "type": "string",
+          "enum": ["SGD", "THB", "MYR", "USD", "IDR", "PHP"],
+          "description": "ISO 4217 currency code bound to this e-wallet."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING_BINDING", "ACTIVE", "REVOKED", "FAILED"],
+          "description": "Current tokenization lifecycle state."
+        },
+        "defaultWallet": {
+          "type": "boolean",
+          "description": "Whether this tokenized e-wallet is selected as the default checkout wallet."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "channelCode",
+        "providerName",
+        "aliasLabel",
+        "maskedAccount",
+        "customerToken",
+        "paymentTokenRef",
+        "invoiceNo",
+        "currencyCode",
+        "status",
+        "defaultWallet",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentTransaction": {
+      "title": "PaymentTransaction",
+      "description": "Audit log of 2C2P v4.3.1 e-wallet tokenization and tokenized checkout transactions with real-time status tracking.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID."
+        },
+        "invoiceNo": {
+          "type": "string",
+          "description": "Unique merchant invoice number sent to 2C2P."
+        },
+        "transactionType": {
+          "type": "string",
+          "enum": ["TOKENIZATION_ONLY", "TOKENIZED_PAYMENT"],
+          "description": "Distinguishes zero-amount Tokenization Without Authorization from a tokenized payment charge."
+        },
+        "channelCode": {
+          "type": "string",
+          "enum": ["GRAB", "TRUEMONEY", "TNG", "SHOPEEPAY", "BOOST", "LINEPAY", "ALIPAY"],
+          "description": "2C2P e-wallet channel code."
+        },
+        "providerName": {
+          "type": "string",
+          "description": "Display name of the e-wallet provider."
+        },
+        "walletId": {
+          "type": "string",
+          "description": "Optional Firestore document ID of the associated TokenizedWallet."
+        },
+        "description": {
+          "type": "string",
+          "description": "Merchant order or tokenization description."
+        },
+        "amountCents": {
+          "type": "integer",
+          "description": "Transaction amount in minor currency units (0 for Tokenization Without Authorization)."
+        },
+        "currencyCode": {
+          "type": "string",
+          "enum": ["SGD", "THB", "MYR", "USD", "IDR", "PHP"],
+          "description": "ISO 4217 currency code."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["INITIATED", "PENDING", "AUTHORIZED", "SETTLED", "FAILED", "CANCELLED"],
+          "description": "Real-time gateway transaction status."
+        },
+        "respCode": {
+          "type": "string",
+          "description": "2C2P v4.3.1 gateway response code (e.g., 0000, 1001, 2000)."
+        },
+        "respDesc": {
+          "type": "string",
+          "description": "Human-readable 2C2P gateway status message."
+        },
+        "paymentTokenRef": {
+          "type": "string",
+          "description": "2C2P paymentToken reference for inquiry polling."
+        },
+        "tranRef": {
+          "type": "string",
+          "description": "2C2P gateway transaction reference ID."
+        },
+        "webPaymentUrl": {
+          "type": "string",
+          "description": "Optional HTTPS redirect URL for completing e-wallet consent."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last status update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "invoiceNo",
+        "transactionType",
+        "channelCode",
+        "providerName",
+        "description",
+        "amountCents",
+        "currencyCode",
+        "status",
+        "respCode",
+        "respDesc",
+        "paymentTokenRef",
+        "tranRef",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StatusNotification": {
+      "title": "StatusNotification",
+      "description": "Real-time status notification event persisted for user notification feed and unread state tracking.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID."
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Associated transaction document ID."
+        },
+        "invoiceNo": {
+          "type": "string",
+          "description": "Associated invoice number."
+        },
+        "title": {
+          "type": "string",
+          "description": "Notification title."
+        },
+        "body": {
+          "type": "string",
+          "description": "Notification body text."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["INITIATED", "PENDING", "AUTHORIZED", "SETTLED", "FAILED", "CANCELLED", "TOKENIZED"],
+          "description": "Status category associated with the alert."
+        },
+        "readFlag": {
+          "type": "boolean",
+          "description": "Whether the user has read the notification."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "transactionId",
+        "invoiceNo",
+        "title",
+        "body",
+        "status",
+        "readFlag",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/wallets/{walletId}": {
+      "schema": { "$ref": "#/entities/TokenizedWallet" },
+      "description": "User-scoped tokenized e-wallets bound via 2C2P v4.3.1 Tokenization Without Authorization."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/PaymentTransaction" },
+      "description": "User-scoped 2C2P tokenization and payment transaction history with real-time status updates."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/StatusNotification" },
+      "description": "User-scoped real-time status notification log."
+    }
+  }
+}

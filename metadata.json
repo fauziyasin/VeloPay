@@ -1,0 +1,6 @@
+{
+  "name": "VeloPay",
+  "description": "Secure 2C2P v4.3.1 e-wallet tokenization without authorization, tokenized checkout flows, real-time transaction status updates, and payment notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
